@@ -1,4 +1,4 @@
-name: CD - Local Windows
+name: CD - Docker Compose
 
 on:
   workflow_run:
@@ -10,37 +10,38 @@ permissions:
   contents: read
 
 jobs:
-  deploy-local:
-    name: Deploy to local PC
+  compose-smoke:
+    name: Build and start Docker Compose
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main'
-    runs-on: [self-hosted, windows, x64]
+    runs-on: ubuntu-latest
+    env:
+      MYSQL_ROOT_PASSWORD: cd-ci-only-password
     steps:
       - name: Check out tested commit
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
 
-      - name: Deploy with Docker Compose
-        shell: pwsh
-        env:
-          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+      - name: Build and start the application stack
         run: |
-          $ErrorActionPreference = 'Stop'
-          if ([string]::IsNullOrWhiteSpace($env:MYSQL_ROOT_PASSWORD)) {
-            throw 'Set the MYSQL_ROOT_PASSWORD repository secret before deploying.'
-          }
+          docker compose up --detach --build
 
-          $envFile = Join-Path $env:RUNNER_TEMP 'vanthanhshop-compose.env'
-          "MYSQL_ROOT_PASSWORD=$env:MYSQL_ROOT_PASSWORD" | Set-Content -Path $envFile -Encoding ascii
-          try {
-            docker compose --env-file $envFile up --detach --build
-            if ($LASTEXITCODE -ne 0) {
-              throw "docker compose failed with exit code $LASTEXITCODE"
-            }
-          }
-          finally {
-            Remove-Item -LiteralPath $envFile -Force -ErrorAction SilentlyContinue
-          }
+      - name: Check that the frontend responds
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:5174/ > /dev/null; then
+              echo "Frontend responded successfully."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Frontend did not respond on port 5174."
+          docker compose logs --tail 100
+          exit 1
+
+      - name: Stop temporary containers
+        if: always()
+        run: docker compose down --volumes --remove-orphans
