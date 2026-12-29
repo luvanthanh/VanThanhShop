@@ -58,3 +58,36 @@
   .detail-item.field-full { grid-column: auto; }
 }
 @media (max-width: 760px) { .profile-grid { grid-template-columns: 1fr; } }
+
+/* Keep tables and detail views in the admin monochrome theme. */
+.data-table th { color: #fff; background: #111; }
+.data-table td { border-color: #777; color: #fff; }
+.data-table tbody tr:hover { background: #1a1a1a; }
+.table-primary, .table-subtext, .pagination-info, .page-number,
+.detail-item span, .detail-item strong, .section-subhead,
+.modal-section-title, .profile-id strong, .article-preview-content,
+.article-preview-content h2 { color: #fff; }
+.table-thumb, .product-placeholder { border-color: #fff; color: #000; background: #fff; }
+.pagination-bar, .detail-item, .variant-row, .article-preview, .content-editor {
+  border-color: #fff; background: #080808;
+}
+.sort-button:hover { color: #fff; }
+.order-total { border: 1px solid #fff; color: #fff; background: #111; }
+.order-total strong { color: #fff; }
+.profile-banner { background: #222; }
+.profile-avatar-large { border-color: #000; color: #000; background: #fff; }
+
+/* Reduce visual noise in data heavy screens. */
+.data-table th { color: #aeb2b8; background: #17181b; }
+.data-table td { border-color: #292b30; color: #e5e7ea; }
+.data-table tbody tr:hover { background: #1b1c20; }
+.table-primary, .detail-item strong, .section-subhead, .modal-section-title,
+.article-preview-content, .article-preview-content h2 { color: #f0f1f2; }
+.table-subtext, .pagination-info, .page-number, .detail-item span { color: #a4a8af; }
+.table-thumb { border-color: #34363b; background: #17181b; }
+.product-placeholder { border-color: #45484e; color: #e5e7ea; background: #202125; }
+.pagination-bar, .detail-item, .variant-row, .article-preview, .content-editor {
+  border-color: #2b2d31; background: #121316;
+}
+.order-total { border-color: #34363b; color: #e5e7ea; background: #1a1b1e; }
+.profile-avatar-large { border-color: #121316; }

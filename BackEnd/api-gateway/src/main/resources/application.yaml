@@ -66,6 +66,14 @@ spring:
           filters:
             - StripPrefix=1
 
+        # =================== CHATBOT AI SERVICE ===================
+        - id: chatbotai-service
+          uri: lb://chatbotai-service
+          predicates:
+            - Path=/api/chatbot/**
+          filters:
+            - StripPrefix=1
+
 
 eureka:
   client:

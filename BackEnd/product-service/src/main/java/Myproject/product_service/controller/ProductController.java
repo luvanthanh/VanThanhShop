@@ -1,15 +1,20 @@
 package Myproject.product_service.controller;
 
-
-import Myproject.product_service.entity.Product;
 import Myproject.product_service.request.ProductCreationRequest;
 import Myproject.product_service.request.ProductUpdateRequest;
+import Myproject.product_service.request.ProductSearchRequest;
 import Myproject.product_service.response.ProductResponse;
 import Myproject.product_service.response.ApiResponse;
+import Myproject.product_service.response.ImageUploadResponse;
+import Myproject.product_service.service.ProductImageStorageService;
 import Myproject.product_service.service.ProductService;
+import org.springframework.core.io.Resource;
+import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
+import org.springframework.http.ResponseEntity;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
@@ -19,13 +24,45 @@ public class ProductController {
     @Autowired
     ProductService productService;
 
-  lấy toàn bộ sản phẩm
+    @Autowired
+    ProductImageStorageService productImageStorageService;
+
+    @PostMapping(value = "/images/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<ImageUploadResponse> uploadProductImage(@RequestParam("file") MultipartFile file) {
+        return ApiResponse.<ImageUploadResponse>builder()
+                .code(1000)
+                .message("upload product image success")
+                .data(productImageStorageService.store(file))
+                .build();
+    }
+
+    @GetMapping("/images/{fileName:.+}")
+    public ResponseEntity<Resource> getProductImage(@PathVariable String fileName) {
+        Resource image = productImageStorageService.load(fileName);
+        MediaType mediaType = MediaTypeFactory.getMediaType(image)
+                .orElse(MediaType.APPLICATION_OCTET_STREAM);
+        return ResponseEntity.ok()
+                .contentType(mediaType)
+                .body(image);
+    }
+
+    // lấy toàn bộ sản phẩm
     @GetMapping
     ApiResponse<List<ProductResponse>> getAllProducts(){
         var result =  productService.getAllProducts();
         return ApiResponse.<List<ProductResponse>>builder()
                 .code(1000)
                 .message(" get all products Success")
+                .data(result)
+                .build();
+    }
+
+    @PostMapping("/search")
+    public ApiResponse<List<ProductResponse>> searchProducts(@RequestBody ProductSearchRequest request) {
+        var result = productService.searchProducts(request);
+        return ApiResponse.<List<ProductResponse>>builder()
+                .code(1000)
+                .message("search products success")
                 .data(result)
                 .build();
     }
@@ -173,5 +210,4 @@ public class ProductController {
                 .data(result)
                 .build();
     }
-
 }

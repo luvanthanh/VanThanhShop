@@ -26,14 +26,15 @@ export function apiRequest(path, options = {}) {
     const headers = new Headers(options.headers || {});
     const token = localStorage.getItem("adminToken");
     if (token && !options.skipAuth) headers.set("Authorization", `Bearer ${token}`);
-    if (options.body !== undefined && !headers.has("Content-Type")) {
+    const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
+    if (options.body !== undefined && !isFormData && !headers.has("Content-Type")) {
         headers.set("Content-Type", "application/json");
     }
 
     return fetch(`${API_BASE}${path}`, {
         method: options.method || "GET",
         headers,
-        body: options.body === undefined ? undefined : JSON.stringify(options.body)
+        body: options.body === undefined ? undefined : isFormData ? options.body : JSON.stringify(options.body)
     }).then(response => {
         if (response.status === 204) return null;
         return response.text().then(text => {

@@ -56,7 +56,15 @@ export function checkAuth() {
 export function logout() {
     const token = localStorage.getItem("adminToken");
     const request = token
-        ? apiRequest("/users/auth/logout", { method: "POST", body: { token }, keepOnUnauthorized: true })
+        // Logout is public at the gateway; the user service validates the token
+        // from the request body. Avoid sending a possibly expired Bearer header,
+        // which the gateway can reject before it reaches the logout handler.
+        ? apiRequest("/users/auth/logout", {
+            method: "POST",
+            body: { token },
+            skipAuth: true,
+            keepOnUnauthorized: true
+        })
         : Promise.resolve();
     return request.catch(() => null).then(() => {
         localStorage.removeItem("adminToken");

@@ -165,3 +165,89 @@ button { color: inherit; }
   .modal-backdrop { align-items: end; padding: 0; }
   .modal-card, .modal-card.modal-wide { width: 100%; max-height: 92vh; border-radius: 15px 15px 0 0; }
 }
+
+/* Monochrome dark theme for the admin interface. */
+:root {
+  color-scheme: dark;
+  --navy: #050505;
+  --navy-soft: #111;
+  --blue: #fff;
+  --blue-soft: #202020;
+  --ink: #fff;
+  --muted: #c2c2c2;
+  --line: #777;
+  --canvas: #000;
+  --white: #fff;
+  --shadow: 0 10px 30px #0008;
+}
+body, .page-main { background: #000; color: #fff; }
+.sidebar { color: #fff; background: #050505; border-right: 1px solid #fff; }
+.brand, .brand b, .nav-link, .nav-link:hover, .nav-link.active, .nav-icon,
+.sidebar-label, .sidebar-note, .sidebar-note strong { color: #fff; }
+.brand-mark { color: #000; background: #fff; box-shadow: none; }
+.nav-link:hover { background: #222; }
+.nav-link.active { border: 1px solid #fff; background: #fff; color: #000; box-shadow: none; }
+.nav-link.active .nav-icon { color: #000; }
+.sidebar-note { border-color: #777; }
+.topbar { border-color: #fff; background: #050505ed; }
+.eyebrow, .topbar h1, .topbar-user-copy strong, .topbar-user-copy span,
+.page-intro p, .live-indicator, .app-footer { color: #fff; }
+.avatar { border-color: #fff; color: #000; background: #fff; }
+.menu-toggle, .icon-button { border-color: #fff; color: #fff; background: #000; }
+.icon-button:hover { color: #000; background: #fff; }
+.button-primary { border-color: #fff; color: #000; background: #fff; box-shadow: none; }
+.button-primary:hover:not(:disabled) { background: #d9d9d9; }
+.button-secondary, .button-danger { border-color: #fff; color: #fff; background: #000; }
+.button-secondary:hover:not(:disabled), .button-danger:hover:not(:disabled) { border-color: #fff; color: #000; background: #fff; }
+.state-card, .panel, .modal-card, .login-card { border-color: #fff; color: #fff; background: #080808; box-shadow: none; }
+.state-card h3, .panel-header h2, .panel-header h3, .modal-header h2,
+.login-card h1, .brand-login, .login-footnote, .muted, .login-card > .eyebrow { color: #fff; }
+.panel-header, .modal-header, .app-footer { border-color: #fff; }
+.modal-header { background: #080808; }
+.form-control, .search-input, .filter-select, .form-stack input,
+.form-stack textarea, .form-stack select {
+  border-color: #fff; color: #fff; background: #000; color-scheme: dark;
+}
+.form-control:focus, .search-input:focus, .filter-select:focus,
+.form-stack input:focus, .form-stack textarea:focus, .form-stack select:focus {
+  border-color: #fff; box-shadow: 0 0 0 2px #ffffff55;
+}
+.form-stack label, .field-label, .form-message { color: #fff; }
+.inline-notice { border-color: #fff; color: #fff; background: #111; }
+.inline-notice strong { color: #fff; }
+.state-icon, .error-state .state-icon { border: 1px solid #fff; color: #fff; background: #111; }
+.spinner { border-color: #555; border-top-color: #fff; }
+.badge-neutral, .badge-success, .badge-danger { border: 1px solid #fff; color: #fff; background: #111; }
+.toast, .toast-error { border-color: #fff; color: #fff; background: #111; }
+.profile-banner { background: #222; }
+.profile-avatar-large { border-color: #000; color: #000; background: #fff; }
+.profile-id strong { color: #fff; }
+.mobile-overlay.overlay-open { background: #000b; }
+
+/* Softer contrast keeps the dark UI calm and easier to scan. */
+:root { --line: #2b2d31; --canvas: #0b0c0e; --muted: #a4a8af; }
+body, .page-main { background: #0b0c0e; }
+.sidebar { border-right-color: #26282c; background: #090a0c; }
+.sidebar-label, .sidebar-note, .topbar-title .eyebrow, .eyebrow,
+.topbar-user-copy span, .page-intro p, .live-indicator, .app-footer,
+.form-note, .text-muted, .login-footnote { color: #a4a8af; }
+.sidebar-note, .topbar, .panel-header, .modal-header, .app-footer { border-color: #26282c; }
+.topbar { background: #101113ed; }
+.panel, .state-card, .modal-card, .login-card, .stat-card { border-color: #2b2d31; background: #121316; }
+.panel-header, .modal-header { background: #121316; }
+.nav-link { color: #c5c8cd; }
+.nav-link:hover { color: #fff; background: #1a1b1f; }
+.nav-link.active { border-color: #fff; color: #08090a; background: #f1f1f1; }
+.button-secondary, .button-danger, .icon-button, .menu-toggle { border-color: #484b51; }
+.button-secondary, .button-danger { color: #e5e7ea; background: #161719; }
+.button-secondary:hover:not(:disabled), .button-danger:hover:not(:disabled) { border-color: #ddd; color: #08090a; background: #eee; }
+.icon-button { color: #c5c8cd; background: transparent; }
+.form-control, .search-input, .filter-select, .form-stack input,
+.form-stack textarea, .form-stack select { border-color: #3a3d42; background: #0d0e10; }
+.form-control:focus, .search-input:focus, .filter-select:focus,
+.form-stack input:focus, .form-stack textarea:focus, .form-stack select:focus {
+  border-color: #d4d6d9; box-shadow: 0 0 0 3px #ffffff18;
+}
+.inline-notice, .toast, .toast-error { border-color: #34373c; background: #17181b; }
+.badge-neutral, .badge-success, .badge-danger { border-color: #383b40; background: #1b1c20; }
+.profile-avatar-large { border-color: #121316; }

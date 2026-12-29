@@ -27,7 +27,7 @@ Các request dùng chung qua `javascript/api.js`. Token được gửi bằng `A
 | Chức năng | Endpoint hiện có |
 | --- | --- |
 | Đăng nhập / kiểm tra / đăng xuất | `POST /api/users/auth/login`, `POST /api/users/auth/introspect`, `POST /api/users/auth/logout` |
-| Danh sách, chi tiết và CRUD sản phẩm | `GET /api/products`, `GET /api/products/id/{productId}`, `POST /api/products/post`, `PUT /api/products/update/{productId}`, `DELETE /api/products/delete/{productId}` |
+| Danh sách, chi tiết và CRUD sản phẩm | `GET /api/products`, `GET /api/products/id/{productId}`, `POST /api/products/post`, `PUT /api/products/update/{productId}`, `DELETE /api/products/delete/{productId}`, `POST /api/products/images/upload`, `GET /api/products/images/{fileName}` |
 | Danh sách và hồ sơ người dùng | `GET /api/users`, `GET /api/users/myInfo` |
 | Cập nhật / xóa người dùng | `PUT /api/users/{userId}`, `DELETE /api/users/{userId}` |
 | Danh sách / chi tiết đơn hàng | `GET /api/orders`, `GET /api/orders/{orderId}/details` |
@@ -43,7 +43,7 @@ Các request dùng chung qua `javascript/api.js`. Token được gửi bằng `A
 - Trạng thái đơn hàng được gửi bằng `order_status`. Giao diện cung cấp các trạng thái đã được trang người dùng sử dụng; backend vẫn cần xác thực giá trị hợp lệ và quyền cập nhật.
 - Dashboard chỉ cộng `totalMoney` của mọi đơn để báo giá trị đơn hàng; chưa có dữ liệu tổng doanh thu đã thanh toán hoặc bộ lọc trạng thái thanh toán.
 - Không hiển thị nút xóa đơn hàng: controller hiện khai báo `@DeleteMapping("/orderId")` nhưng yêu cầu tham số `orderId` từ path, trong khi Gateway lại bảo vệ `/api/orders/{orderId}`. Cần thống nhất route ở backend trước khi bật thao tác này.
-- Upload ảnh chưa có endpoint: giao diện nhận URL ảnh và gửi các thuộc tính đúng cấu trúc request hiện có.
+- Ảnh sản phẩm hỗ trợ tải file JPEG, PNG, WebP hoặc GIF, tối đa 10 MB mỗi ảnh; file được lưu trong Docker volume `product_uploads`.
 - Gateway đang cho phép truy cập danh sách sản phẩm và tin tức không cần xác thực (theo `PUBLIC_GET_ENDPOINTS`); các thao tác ghi được bảo vệ bởi role ADMIN.
 - `GET /api/users` trả về `UserResponse`, không chứa trường mật khẩu.
 

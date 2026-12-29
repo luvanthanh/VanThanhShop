@@ -28,6 +28,41 @@ public interface ProductRepository extends JpaRepository<Product,Integer>
     @Query("""
             SELECT DISTINCT p
             FROM Product p
+            WHERE (:keyword IS NULL
+                    OR LOWER(p.productName) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                    OR LOWER(COALESCE(p.productDescription, '')) LIKE LOWER(CONCAT('%', :keyword, '%')))
+              AND (:brand IS NULL
+                    OR LOWER(p.productBrand) LIKE LOWER(CONCAT('%', :brand, '%'))
+                    OR LOWER(p.productName) LIKE LOWER(CONCAT('%', :brand, '%')))
+              AND (:minScreen IS NULL OR p.productScreenSize >= :minScreen)
+              AND (:maxScreen IS NULL OR p.productScreenSize <= :maxScreen)
+              AND EXISTS (
+                    SELECT v.productVariantId
+                    FROM ProductVariant v
+                    WHERE v.product = p
+                      AND (:maxPrice IS NULL OR v.productPrice <= :maxPrice)
+                      AND (:minRam IS NULL OR v.productRam >= :minRam)
+                      AND (:minRom IS NULL OR v.productRom >= :minRom)
+                      AND (:color IS NULL
+                            OR LOWER(v.productColor) LIKE LOWER(CONCAT('%', :color, '%')))
+                      AND (:inStockOnly IS NULL OR :inStockOnly = false
+                            OR v.productStockQuantity > 0)
+              )
+            ORDER BY p.productId
+            """)
+    List<Product> searchProducts(@Param("keyword") String keyword,
+                                 @Param("brand") String brand,
+                                 @Param("maxPrice") java.math.BigDecimal maxPrice,
+                                 @Param("minRam") Integer minRam,
+                                 @Param("minRom") Integer minRom,
+                                 @Param("minScreen") Float minScreen,
+                                 @Param("maxScreen") Float maxScreen,
+                                 @Param("color") String color,
+                                 @Param("inStockOnly") Boolean inStockOnly);
+
+    @Query("""
+            SELECT DISTINCT p
+            FROM Product p
             JOIN p.variants v
             WHERE v.productRam = :ram
             """)

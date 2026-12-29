@@ -50,6 +50,25 @@ public class ProductService {
             return productMapper.toProductResponseList(products);
     }
 
+    @Transactional
+    public List<ProductResponse> searchProducts(ProductSearchRequest request) {
+        List<Product> products = productRepository.searchProducts(
+                blankToNull(request.keyword()),
+                blankToNull(request.brand()),
+                request.maxPrice(),
+                request.minRam(),
+                request.minRom(),
+                request.minScreen(),
+                request.maxScreen(),
+                blankToNull(request.color()),
+                request.inStockOnly());
+        return productMapper.toProductResponseList(products);
+    }
+
+    private String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
 // lấy sản phẩm theo id
     @Transactional
     public ProductResponse getProductById(int productId) {

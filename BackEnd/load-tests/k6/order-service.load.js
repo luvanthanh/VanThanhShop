@@ -71,6 +71,5 @@ export default function (data) {
     });
     checkApiResponse(res, 'create order');
   }
-
   sleep(1);
 }

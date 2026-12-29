@@ -50,6 +50,10 @@ services:
     container_name: vanthanhshop-product
     environment:
       MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
+      PRODUCT_IMAGE_UPLOAD_DIR: /app/uploads/products
+      PRODUCT_IMAGE_PUBLIC_BASE_URL: http://localhost:8888/api
+    volumes:
+      - product_uploads:/app/uploads/products
     restart: unless-stopped
     depends_on:
       mysql:
@@ -104,6 +108,19 @@ services:
     networks:
       - vanthanh-network
 
+  chatbotai-service:
+    build:
+      context: ./BackEnd/chatbotAI-service
+    container_name: vanthanhshop-chatbot
+    environment:
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-3.8-flash}"
+    restart: unless-stopped
+    depends_on:
+      - eureka-service
+    networks:
+      - vanthanh-network
+
   api-gateway:
     build:
       context: ./BackEnd/api-gateway
@@ -118,14 +135,13 @@ services:
       - cart-service
       - order-service
       - news-service
+      - chatbotai-service
     networks:
       - vanthanh-network
 
   frontend:
     build:
-      context: ./FrontEnd/3_FrontEndOfUserReact
-      args:
-        VITE_API_BASE_URL: http://localhost:8888
+      context: ./FrontEnd/2_FrontEndOfUser
     container_name: vanthanhshop-frontend
     restart: unless-stopped
     ports:
@@ -137,6 +153,7 @@ services:
 
 volumes:
   mysql_data:
+  product_uploads:
 
 networks:
   vanthanh-network:

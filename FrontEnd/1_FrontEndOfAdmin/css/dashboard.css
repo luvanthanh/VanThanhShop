@@ -41,3 +41,28 @@
 @media (max-width: 1150px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 880px) { .dashboard-grid { grid-template-columns: 1fr; } .dashboard-grid > .panel { min-height: 0; } .dashboard-grid > .panel:nth-child(2) { order: -1; } }
 @media (max-width: 460px) { .dashboard-toolbar { align-items: flex-start; flex-direction: column; } .stats-grid { gap: 9px; } .stat-card { min-height: 105px; padding: 13px; } .stat-value { margin-top: 13px; } }
+
+/* Dashboard cards and charts use the shared black and white palette. */
+.stat-card { border-color: #fff; background: #080808; box-shadow: none; }
+.stat-label, .stat-value, .dashboard-toolbar h2, .dashboard-toolbar p,
+.quick-main strong, .quick-main span, .quick-value, .stock-chart-product strong,
+.stock-chart-product span, .stock-chart-count, .chart-footnote,
+.data-status-note { color: #fff; }
+.stat-card::after { background: #222; }
+.stat-icon { border: 1px solid #fff; color: #fff; background: #111; }
+.quick-row { border-color: #777; }
+.stock-chart-track { background: #444; }
+.stock-chart-fill, .stock-chart-fill.stock-empty, .stock-chart-fill.stock-critical {
+  background: #fff;
+}
+.stock-chart-count.stock-empty, .stock-chart-count.stock-critical,
+.stock-chart-count.stock-low { color: #fff; }
+
+.quick-row { border-color: #292b30; }
+.quick-main span, .stock-chart-product span, .chart-footnote,
+.data-status-note, .stat-label { color: #a4a8af; }
+.stock-chart-track { background: #33353a; }
+.stock-chart-fill, .stock-chart-fill.stock-empty, .stock-chart-fill.stock-critical {
+  background: #dedfe2;
+}
+.stat-card::after { background: #1d1e22; }

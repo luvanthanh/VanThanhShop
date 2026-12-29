@@ -132,18 +132,39 @@ public class AuthenticationService {
         }
     }
 
-    public InvalidatedToken logout(LogoutRequest request) throws ParseException, JOSEException {
-        var signToken = verifyToken(request.getToken());
+    public InvalidatedToken logout(LogoutRequest request) {
+        if (request == null || request.getToken() == null || request.getToken().isBlank()) {
+            return null;
+        }
 
-        String jit = signToken.getJWTClaimsSet().getJWTID();
-        Date expiryTime = signToken.getJWTClaimsSet().getExpirationTime();
+        try {
+            SignedJWT signedToken = SignedJWT.parse(request.getToken());
+            JWSVerifier verifier = new MACVerifier(SINGER_KEY.getBytes());
 
-        InvalidatedToken invalidatedToken = InvalidatedToken.builder()
-                .id(jit)
-                .expiryTime(expiryTime)
-                .build();
+            // Never persist an unverified token identifier.
+            if (!signedToken.verify(verifier)) {
+                return null;
+            }
 
-        return invalidatedTokenRepository.save(invalidatedToken);
+            String tokenId = signedToken.getJWTClaimsSet().getJWTID();
+            Date expiryTime = signedToken.getJWTClaimsSet().getExpirationTime();
+            if (tokenId == null || expiryTime == null || !expiryTime.after(new Date())) {
+                return null; // Expired tokens are already unusable.
+            }
+
+            if (invalidatedTokenRepository.existsById(tokenId)) {
+                return invalidatedTokenRepository.findById(tokenId).orElse(null);
+            }
+
+            return invalidatedTokenRepository.save(InvalidatedToken.builder()
+                    .id(tokenId)
+                    .expiryTime(expiryTime)
+                    .build());
+        } catch (ParseException | JOSEException exception) {
+            // Logout is idempotent: malformed or unverifiable tokens are already logged out locally.
+            log.debug("Ignoring invalid token during logout", exception);
+            return null;
+        }
     }
 
 

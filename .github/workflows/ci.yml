@@ -57,6 +57,7 @@ jobs:
           for service in \
             BackEnd/api-gateway \
             BackEnd/cart-service \
+            BackEnd/chatbotAI-service \
             BackEnd/eureka-service \
             BackEnd/news-service \
             BackEnd/order-service \

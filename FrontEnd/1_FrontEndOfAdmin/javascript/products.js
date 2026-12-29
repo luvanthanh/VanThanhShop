@@ -24,16 +24,6 @@ function imageUrl(value) {
     return /^(https?:\/\/|\/)/i.test(url) ? escapeHtml(url) : "";
 }
 
-function imagePayload(lines) {
-    return lines.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
-        const separator = line.indexOf("|");
-        return {
-            imageUrl: (separator < 0 ? line : line.slice(0, separator)).trim(),
-            imageDescribe: separator < 0 ? "" : line.slice(separator + 1).trim()
-        };
-    });
-}
-
 function filteredProducts() {
     const query = document.getElementById("product-search")?.value.trim().toLocaleLowerCase("vi") || "";
     const brand = document.getElementById("brand-filter")?.value || "";
@@ -140,6 +130,8 @@ function variantRow(variant = {}) {
 
 function openProductForm(product) {
     const variants = product ? product.productVariantResponses || [] : [{}];
+    const existingImages = product?.imageResponses || [];
+    const existingThumbnail = imageUrl(product?.productImageThumbnail);
     const modal = openModal(product ? "Chỉnh sửa sản phẩm" : "Thêm sản phẩm mới", `
       <form id="product-form" class="form-stack">
         <div class="form-grid">
@@ -148,14 +140,16 @@ function openProductForm(product) {
           <label class="field-label">Kích thước màn hình (inch)<input name="productScreenSize" type="number" min="0" step="0.1" required value="${escapeHtml(product?.productScreenSize ?? "")}"></label>
           <label class="field-label">Bảo hành (tháng)<input name="productWarranty" type="number" min="0" required value="${escapeHtml(product?.productWarranty ?? "")}"></label>
           <label class="field-label">Ngày ra mắt<input name="productReleaseDate" type="date" value="${product?.productReleaseDate ? escapeHtml(String(product.productReleaseDate).slice(0, 10)) : ""}"></label>
-          <label class="field-label">Ảnh đại diện (URL)<input name="productImageThumbnail" type="url" placeholder="https://..." value="${escapeHtml(product?.productImageThumbnail || "")}"></label>
+          <label class="field-label">Ảnh đại diện<input name="thumbnailFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+          ${existingThumbnail ? `<div class="field-full"><span class="text-muted">Ảnh đại diện hiện tại</span><div class="image-preview-list"><img src="${existingThumbnail}" alt="Ảnh đại diện" loading="lazy"></div></div>` : ""}
           <label class="field-label field-full">Mô tả<textarea name="productDescription" maxlength="5000">${escapeHtml(repairVietnameseText(product?.productDescription || ""))}</textarea></label>
         </div>
         <div><div class="section-subhead"><strong>Biến thể, giá và tồn kho</strong><button class="button button-secondary button-small" type="button" id="add-variant">＋ Thêm biến thể</button></div>
           <div id="variant-list">${variants.map(variantRow).join("")}</div></div>
-        <label class="field-label">Ảnh sản phẩm (mỗi dòng: URL | mô tả)<textarea name="images" placeholder="https://example.com/image.jpg | Mặt trước">${escapeHtml((product?.imageResponses || []).map(image => `${image.imageUrl || ""}${image.imageDescribe ? ` | ${repairVietnameseText(image.imageDescribe)}` : ""}`).join("\n"))}</textarea></label>
+        <label class="field-label">Ảnh chi tiết sản phẩm<input name="imageFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label>
+        ${existingImages.length ? `<div><span class="text-muted">Ảnh đang có (được giữ lại khi cập nhật)</span><div class="image-preview-list">${existingImages.map(image => { const url = imageUrl(image.imageUrl); return url ? `<img src="${url}" alt="${escapeHtml(repairVietnameseText(image.imageDescribe || "Ảnh sản phẩm"))}" title="${escapeHtml(repairVietnameseText(image.imageDescribe || ""))}" loading="lazy">` : ""; }).join("")}</div></div>` : ""}
         <label class="field-label">Thông số kỹ thuật (mỗi dòng: Tên: Giá trị)<textarea name="attributes" placeholder="Chip: Snapdragon&#10;Pin: 5000 mAh">${escapeHtml((product?.attributeResponses || []).map(attribute => `${repairVietnameseText(attribute.attributeName || "")}: ${repairVietnameseText(attribute.attributeValue || "")}`).join("\n"))}</textarea></label>
-        <p class="form-note">Dữ liệu được gửi theo ProductCreationRequest/ProductUpdateRequest của backend. Ảnh nhập bằng URL; backend hiện không cung cấp API tải tệp ảnh.</p>
+        <p class="form-note">Hỗ trợ JPEG, PNG, WebP và GIF, tối đa 10 MB mỗi ảnh. Khi sửa, ảnh chi tiết đang có được giữ lại và ảnh mới được thêm vào.</p>
         <p class="form-message" id="product-form-message" role="alert"></p>
         <div class="form-actions"><button class="button button-secondary" type="button" data-close-modal>Hủy</button><button class="button button-primary" type="submit">Lưu sản phẩm</button></div>
       </form>`, { wide: true });
@@ -168,7 +162,7 @@ function openProductForm(product) {
             event.target.closest(".variant-row").remove();
         }
     });
-    modal.querySelector("#product-form").addEventListener("submit", event => {
+    modal.querySelector("#product-form").addEventListener("submit", async event => {
         event.preventDefault();
         const form = event.currentTarget;
         if (!form.reportValidity()) return;
@@ -180,14 +174,12 @@ function openProductForm(product) {
             productPrice: Number(row.querySelector('[name="productPrice"]').value),
             productStockQuantity: Number(row.querySelector('[name="productStockQuantity"]').value)
         }));
-        const images = imagePayload(String(values.get("images") || ""));
-        if (images.some(image => !/^https?:\/\//i.test(image.imageUrl))) {
-            modal.querySelector("#product-form-message").textContent = "Mỗi URL hình ảnh phải bắt đầu bằng http:// hoặc https://.";
-            return;
-        }
-        const thumbnail = String(values.get("productImageThumbnail") || "").trim();
-        if (thumbnail && !/^https?:\/\//i.test(thumbnail)) {
-            modal.querySelector("#product-form-message").textContent = "URL ảnh đại diện phải bắt đầu bằng http:// hoặc https://.";
+        const thumbnailFile = values.get("thumbnailFile");
+        const imageFiles = values.getAll("imageFiles").filter(file => file instanceof File && file.size > 0);
+        const files = [...(thumbnailFile instanceof File && thumbnailFile.size > 0 ? [thumbnailFile] : []), ...imageFiles];
+        const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+        if (files.some(file => !allowedTypes.has(file.type) || file.size > 10 * 1000 * 1000)) {
+            modal.querySelector("#product-form-message").textContent = "Chỉ chọn ảnh JPEG, PNG, WebP hoặc GIF, tối đa 10 MB mỗi ảnh.";
             return;
         }
         const attributes = String(values.get("attributes") || "").split(/\r?\n/).map(line => {
@@ -198,33 +190,52 @@ function openProductForm(product) {
             };
         }).filter(item => item && item.attributeName && item.attributeValue);
         const dateValue = String(values.get("productReleaseDate") || "");
-        const payload = {
-            productName: String(values.get("productName")).trim(),
-            productBrand: String(values.get("productBrand")).trim(),
-            productScreenSize: Number(values.get("productScreenSize")),
-            productWarranty: Number(values.get("productWarranty")),
-            productReleaseDate: dateValue ? new Date(`${dateValue}T00:00:00`).toISOString() : null,
-            productImageThumbnail: thumbnail,
-            productDescription: String(values.get("productDescription") || "").trim(),
-            variants: variantsPayload,
-            images,
-            attributes
-        };
         const submit = form.querySelector('[type="submit"]');
         submit.disabled = true;
-        submit.textContent = "Đang lưu...";
-        const request = product
-            ? apiRequest(`/products/update/${encodeURIComponent(product.productId)}`, { method: "PUT", body: payload })
-            : apiRequest("/products/post", { method: "POST", body: payload });
-        request.then(() => {
+        submit.textContent = "Đang tải ảnh và lưu...";
+        try {
+            let thumbnail = product?.productImageThumbnail || "";
+            if (thumbnailFile instanceof File && thumbnailFile.size > 0) {
+                const formData = new FormData();
+                formData.append("file", thumbnailFile);
+                const uploaded = responseData(await apiRequest("/products/images/upload", { method: "POST", body: formData }));
+                thumbnail = uploaded.imageUrl;
+            }
+
+            const uploadedImages = [];
+            for (const file of imageFiles) {
+                const formData = new FormData();
+                formData.append("file", file);
+                const uploaded = responseData(await apiRequest("/products/images/upload", { method: "POST", body: formData }));
+                uploadedImages.push({ imageUrl: uploaded.imageUrl, imageDescribe: file.name });
+            }
+
+            const payload = {
+                productName: String(values.get("productName")).trim(),
+                productBrand: String(values.get("productBrand")).trim(),
+                productScreenSize: Number(values.get("productScreenSize")),
+                productWarranty: Number(values.get("productWarranty")),
+                productReleaseDate: dateValue ? new Date(`${dateValue}T00:00:00`).toISOString() : null,
+                productImageThumbnail: thumbnail,
+                productDescription: String(values.get("productDescription") || "").trim(),
+                variants: variantsPayload,
+                images: [...existingImages, ...uploadedImages],
+                attributes
+            };
+
+            if (product) {
+                await apiRequest(`/products/update/${encodeURIComponent(product.productId)}`, { method: "PUT", body: payload });
+            } else {
+                await apiRequest("/products/post", { method: "POST", body: payload });
+            }
             modal.innerHTML = "";
             showToast(product ? "Đã cập nhật sản phẩm." : "Đã thêm sản phẩm.");
-            return loadProducts();
-        }).catch(error => {
+            await loadProducts();
+        } catch (error) {
             modal.querySelector("#product-form-message").textContent = error.message;
             submit.disabled = false;
             submit.textContent = "Lưu sản phẩm";
-        });
+        }
     });
 }
 

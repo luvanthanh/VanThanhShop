@@ -30,7 +30,7 @@ export function setup() {
     : null;
   const response = http.post(`${BASE_URL}/carts/user/${userId}`, null, {
     headers: authHeaders(token),
-    tags: { endpoint: 'create cart' },
+    tags: { endpoint: 'create cart'},
   });
 
   if (!checkApiResponse(response, 'create cart')) {
@@ -88,6 +88,5 @@ export default function (data) {
       }
     }
   }
-
   sleep(1);
 }

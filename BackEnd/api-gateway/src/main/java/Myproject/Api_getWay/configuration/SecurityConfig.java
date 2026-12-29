@@ -38,6 +38,7 @@ public class SecurityConfig {
             "/api/users/auth/login",
             "/api/users/auth/introspect",
             "/api/users/auth/logout",
+            "/api/chatbot/message",
             "/api/carts/user/{userId}",
             "/api/carts/{cartId}/items",
     };
@@ -56,6 +57,7 @@ public class SecurityConfig {
         "/api/products/screen",                           // GET  - getProductByScreenSize
         "/api/products/sort/price/create",                // GET  - getAndSortByPrice (tăng dần)
         "/api/products/sort/price/decrease",              // GET  - getAndSortBYPrice (giảm dần)
+        "/api/products/images/{fileName}",
 
         "/api/news",
         "/api/news/id/{newsId}",
@@ -79,6 +81,8 @@ public class SecurityConfig {
     };
     private final String[] SECURITY_POST_ENDPOINTS={
             "/api/products/post",
+            "/api/products/search",
+            "/api/products/images/upload",
             "/api/news/post",
     };
 
