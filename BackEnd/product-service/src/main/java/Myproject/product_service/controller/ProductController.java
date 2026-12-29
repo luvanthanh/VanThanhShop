@@ -19,7 +19,7 @@ public class ProductController {
     @Autowired
     ProductService productService;
 
-//    lấy toàn bộ sản phẩm
+  lấy toàn bộ sản phẩm
     @GetMapping
     ApiResponse<List<ProductResponse>> getAllProducts(){
         var result =  productService.getAllProducts();
