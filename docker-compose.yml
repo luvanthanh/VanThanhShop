@@ -33,6 +33,8 @@ services:
     build:
       context: ./BackEnd/user-service
     container_name: vanthanhshop-user
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
     restart: unless-stopped
     depends_on:
       mysql:
@@ -46,6 +48,8 @@ services:
     build:
       context: ./BackEnd/product-service
     container_name: vanthanhshop-product
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
     restart: unless-stopped
     depends_on:
       mysql:
@@ -59,6 +63,8 @@ services:
     build:
       context: ./BackEnd/cart-service
     container_name: vanthanhshop-cart
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
     restart: unless-stopped
     depends_on:
       mysql:
@@ -72,6 +78,8 @@ services:
     build:
       context: ./BackEnd/order-service
     container_name: vanthanhshop-order
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
     restart: unless-stopped
     depends_on:
       mysql:
@@ -85,6 +93,8 @@ services:
     build:
       context: ./BackEnd/news-service
     container_name: vanthanhshop-news
+    environment:
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
     restart: unless-stopped
     depends_on:
       mysql:
