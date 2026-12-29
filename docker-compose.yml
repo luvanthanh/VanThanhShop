@@ -129,7 +129,7 @@ services:
     container_name: vanthanhshop-frontend
     restart: unless-stopped
     ports:
-      - "5173:80"
+      - "5174:80"
     depends_on:
       - api-gateway
     networks:
