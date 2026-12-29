@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    env:
+      MYSQL_ROOT_PASSWORD: ci-only-password
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-only-password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Initialize databases
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes mysql-client
+          for file in Database/*.sql; do
+            mysql --host=127.0.0.1 --user=root --password="$MYSQL_ROOT_PASSWORD" < "$file"
+          done
+
+      - name: Test backend services
+        run: |
+          for service in \
+            BackEnd/api-gateway \
+            BackEnd/cart-service \
+            BackEnd/eureka-service \
+            BackEnd/news-service \
+            BackEnd/order-service \
+            BackEnd/product-service \
+            BackEnd/user-service; do
+            chmod +x "$service/mvnw"
+            (cd "$service" && ./mvnw --batch-mode verify)
+          done
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: FrontEnd/3_FrontEndOfUserReact/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: FrontEnd/3_FrontEndOfUserReact
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: FrontEnd/3_FrontEndOfUserReact
+        run: npm run build
