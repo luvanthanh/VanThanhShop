@@ -63,7 +63,20 @@ jobs:
             BackEnd/product-service \
             BackEnd/user-service; do
             chmod +x "$service/mvnw"
-            (cd "$service" && ./mvnw --batch-mode verify)
+            case "$service" in
+              BackEnd/cart-service) database=CartDatabase ;;
+              BackEnd/news-service) database=NewsDatabase ;;
+              BackEnd/order-service) database=OrderDatabase ;;
+              BackEnd/product-service) database=ProductDatabase ;;
+              BackEnd/user-service) database=UserDatabase ;;
+              *) database= ;;
+            esac
+
+            if [ -n "$database" ]; then
+              (cd "$service" && SPRING_DATASOURCE_URL="jdbc:mysql://127.0.0.1:3306/$database" ./mvnw --batch-mode verify)
+            else
+              (cd "$service" && ./mvnw --batch-mode verify)
+            fi
           done
 
   frontend:
