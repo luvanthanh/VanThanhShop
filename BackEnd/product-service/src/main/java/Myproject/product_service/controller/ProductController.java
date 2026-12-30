@@ -6,6 +6,9 @@ import Myproject.product_service.request.ProductSearchRequest;
 import Myproject.product_service.response.ProductResponse;
 import Myproject.product_service.response.ApiResponse;
 import Myproject.product_service.response.ImageUploadResponse;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import Myproject.product_service.service.ProductImageStorageService;
 import Myproject.product_service.service.ProductService;
 import org.springframework.core.io.Resource;
@@ -27,6 +30,7 @@ public class ProductController {
     @Autowired
     ProductImageStorageService productImageStorageService;
 
+    // upload file images sản phẩm
     @PostMapping(value = "/images/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse<ImageUploadResponse> uploadProductImage(@RequestParam("file") MultipartFile file) {
         return ApiResponse.<ImageUploadResponse>builder()
@@ -54,6 +58,24 @@ public class ProductController {
                 .code(1000)
                 .message(" get all products Success")
                 .data(result)
+                .build();
+    }
+// lấy sản phẩm theo trang
+    @GetMapping("/page")
+    public ApiResponse<Page<ProductResponse>> getProductsPage(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "12") int size) {
+        if (page < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page must be zero or greater");
+        }
+        if (size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "size must be between 1 and 100");
+        }
+
+        return ApiResponse.<Page<ProductResponse>>builder()
+                .code(1000)
+                .message("get paginated products success")
+                .data(productService.getProductsPage(page, size))
                 .build();
     }
 

@@ -45,6 +45,7 @@ public class SecurityConfig {
 
     private final String[] PUBLIC_GET_ENDPOINTS = {
         "/api/products",
+        "/api/products/page",
 
         "/api/products",                                  // GET  - getAllProducts
         "/api/products/id/{productId}",                   // GET  - getProductById

@@ -115,6 +115,7 @@ services:
     environment:
       GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
       GEMINI_MODEL: "${GEMINI_MODEL:-gemini-3.8-flash}"
+      GEMINI_MAX_OUTPUT_TOKENS: "${GEMINI_MAX_OUTPUT_TOKENS:-120}"
     restart: unless-stopped
     depends_on:
       - eureka-service

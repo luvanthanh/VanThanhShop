@@ -16,9 +16,13 @@ import java.util.List;
 
 @Service
 public class GeminiChatService {
+    private static final int MAX_HISTORY_MESSAGES = 4;
+    private static final int MAX_HISTORY_CHARS = 500;
+
     private static final String SYSTEM_INSTRUCTION = """
             You are the friendly Vietnamese chat assistant for VanThanhShop.
-            Reply in Vietnamese, clearly and concisely. You can answer general questions and help users think through phone choices.
+            Reply in Vietnamese, clearly and concisely. Aim for 1-2 short sentences unless the user asks for details.
+            You can answer general questions and help users think through phone choices.
             Do not claim current prices, stock, or exact product specifications because no live catalog is connected.
             If asked for current store-specific information you do not have, say so plainly.
             Never ask for passwords, payment details, or other sensitive personal information.
@@ -51,7 +55,7 @@ public class GeminiChatService {
         payload.putObject("systemInstruction").putArray("parts").addObject().put("text", SYSTEM_INSTRUCTION);
         ArrayNode contents = payload.putArray("contents");
         if (history != null) {
-            history.stream().skip(Math.max(0, history.size() - 8L))
+            history.stream().skip(Math.max(0, history.size() - MAX_HISTORY_MESSAGES))
                     .forEach(item -> addHistory(contents, item));
         }
         contents.addObject().put("role", "user").putArray("parts").addObject().put("text", message);
@@ -88,7 +92,7 @@ public class GeminiChatService {
         if (item == null || item.content() == null || item.content().isBlank()) return;
         String role = "assistant".equalsIgnoreCase(item.role()) ? "model" : "user";
         contents.addObject().put("role", role).putArray("parts").addObject()
-                .put("text", item.content().substring(0, Math.min(item.content().length(), 1200)));
+                .put("text", item.content().substring(0, Math.min(item.content().length(), MAX_HISTORY_CHARS)));
     }
 
     private boolean hasCause(Throwable error, Class<? extends Throwable> causeType) {

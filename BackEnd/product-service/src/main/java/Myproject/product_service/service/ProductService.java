@@ -1,6 +1,5 @@
 package Myproject.product_service.service;
 
-import java.util.ArrayList;
 import Myproject.product_service.Repository.AttributeRepository;
 import Myproject.product_service.Repository.ImageRepository;
 import Myproject.product_service.Repository.ProductRepository;
@@ -15,17 +14,16 @@ import Myproject.product_service.mapper.ProductMapper;
 import Myproject.product_service.mapper.ProductVariantMapper;
 import Myproject.product_service.request.*;
 import Myproject.product_service.response.ProductResponse;
-
 import jakarta.transaction.Transactional;
-import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import java.util.List;
 
 
 @Service
-@Builder
 @RequiredArgsConstructor
 public class ProductService {
 
@@ -33,7 +31,6 @@ public class ProductService {
     private final ImageMapper imageMapper;
     private final AttributeMapper attributeMapper;
     private final ProductVariantMapper productVariantMapper;
-
     private final ProductRepository productRepository;
     private final ImageRepository imageRepository;
     private final AttributeRepository attributeRepository;
@@ -48,6 +45,15 @@ public class ProductService {
             throw new RuntimeException(" don't have any products");
         }
             return productMapper.toProductResponseList(products);
+    }
+//   lấy sản phẩm theo trang
+    @Transactional
+    public Page<ProductResponse> getProductsPage(int page, int size) {
+        return productRepository.findAll(PageRequest.of(
+                        page,
+                        size,
+                        Sort.by(Sort.Direction.ASC, "productId")))
+                .map(productMapper::toProductResponse);
     }
 
     @Transactional
